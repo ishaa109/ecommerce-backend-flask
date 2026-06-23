@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Login</title>
+</head>
+<body>
+
+<h1>Login</h1>
+
+<input type="text" id="username" placeholder="Username"><br><br>
+
+<input type="password" id="password" placeholder="Password"><br><br>
+
+<button onclick="login()">Login</button>
+
+<script>
+
+function login(){
+
+    fetch('/login', {
+        method:'POST',
+        headers:{
+            'Content-Type':'application/json'
+        },
+        body:JSON.stringify({
+            username:document.getElementById('username').value,
+            password:document.getElementById('password').value
+        })
+    })
+    .then(response=>response.json())
+    .then(data=>{
+
+    alert(JSON.stringify(data));
+
+    localStorage.setItem('token', data.access_token);
+
+alert("Token Saved: " + data.access_token);
+
+    window.location.href="/";
+});
+}
+
+</script>
+
+</body>
+</html>

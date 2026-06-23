@@ -1,4 +1,4 @@
-from flask import Flask, request, jsonify
+from flask import Flask, request, jsonify, render_template
 from datetime import timedelta
 from flask_sqlalchemy import SQLAlchemy
 from flask_bcrypt import Bcrypt
@@ -50,7 +50,7 @@ with app.app_context():
 
 @app.route('/')
 def home():
-    return "JWT E-Commerce Backend Running"
+    return render_template('index.html')
 
 # --------------------
 # Register
@@ -109,9 +109,9 @@ def login():
         )
 
         return jsonify({
-            "message": "Login Successful",
-            "token": token
-        })
+    "message": "Login Successful",
+    "access_token": token
+})
 
     return jsonify({
         "message": "Invalid Username or Password"
@@ -213,7 +213,6 @@ def delete_product(id):
 @app.route('/cart', methods=['POST'])
 @jwt_required()
 def add_to_cart():
-
     data = request.get_json()
 
     item = Cart(
@@ -229,7 +228,6 @@ def add_to_cart():
     })
 
 @app.route('/cart', methods=['GET'])
-@jwt_required()
 def get_cart():
 
     items = Cart.query.all()
@@ -237,15 +235,18 @@ def get_cart():
     result = []
 
     for item in items:
+
+        product = Product.query.get(item.product_id)
+
         result.append({
             "id": item.id,
-            "product_id": item.product_id,
+            "product_name": product.name,
+            "price": product.price,
             "quantity": item.quantity
         })
 
     return jsonify(result)
 @app.route('/order', methods=['POST'])
-@jwt_required()
 def place_order():
 
     data = request.get_json()
@@ -263,7 +264,6 @@ def place_order():
     })
 
 @app.route('/order', methods=['GET'])
-@jwt_required()
 def view_orders():
 
     orders = Order.query.all()
@@ -278,5 +278,53 @@ def view_orders():
         })
 
     return jsonify(result)
+@app.route('/products/bulk', methods=['POST'])
+@jwt_required()
+def add_products_bulk():
+
+    data = request.get_json()
+
+    for item in data:
+        product = Product(
+            name=item['name'],
+            price=item['price']
+        )
+
+        db.session.add(product)
+
+    db.session.commit()
+
+    return jsonify({
+        "message": "Products Added Successfully"
+    })
+@app.route('/cart-page')
+def cart_page():
+    return render_template('cart.html')
+@app.route('/cart/<int:id>', methods=['DELETE'])
+def remove_cart_item(id):
+
+    item = Cart.query.get(id)
+
+    if item:
+        db.session.delete(item)
+        db.session.commit()
+        return jsonify({"message": "Item Removed"})
+
+    return jsonify({"message": "Item Not Found"})
+@app.route('/register-page')
+def register_page():
+    return render_template('register.html')
+
+
+@app.route('/login-page')
+def login_page():
+    return render_template('login.html')
+@app.route('/delete-users')
+def delete_users():
+
+    User.query.delete()
+    db.session.commit()
+
+    return "All users deleted"
 if __name__ == '__main__':
     app.run(host='0.0.0.0', port=8000, debug=False, use_reloader=False)

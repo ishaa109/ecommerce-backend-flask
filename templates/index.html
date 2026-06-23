@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>E-Commerce Store</title>
+    <h1>🛍️ E-Commerce Store</h1>
+
+<div class="top-bar">
+
+    <a href="/cart-page">
+        <button class="cart-btn">
+            🛒 View Cart
+        </button>
+    </a>
+
+    <button onclick="logout()">
+        Logout
+    </button>
+
+</div>
+    <link rel="stylesheet" href="/static/style.css">
+</head>
+<body>
+
+
+     <input
+    type="text"
+    id="search"
+    placeholder="Search Products..."
+    onkeyup="searchProducts()">
+    <div id="products"></div>
+
+    <script>
+        function addToCart(productId) {
+
+    fetch('/cart', {
+        method: 'POST',
+        headers: {
+            'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+            product_id: productId,
+            quantity: 1
+        })
+    })
+    .then(response => response.json())
+    .then(data => {
+        alert("Product Added To Cart!");
+    });
+}
+        fetch('/products')
+        .then(response => response.json())
+        .then(products => {
+
+            let output = '';
+
+            products.forEach(product => {
+
+               output += `
+<div class="card">
+
+    <img src="/static/images/${product.name}.jpg"
+         alt="${product.name}">
+
+    <h3>${product.name}</h3>
+
+    <p>₹${product.price}</p>
+
+    <button onclick="addToCart(${product.id})">
+        Add To Cart
+    </button>
+
+</div>
+`;
+        
+            });
+
+            document.getElementById('products').innerHTML = output;
+        });
+        function searchProducts(){
+
+    let input =
+    document.getElementById('search')
+    .value.toLowerCase();
+
+    let cards =
+    document.querySelectorAll('.card');
+
+    cards.forEach(card => {
+
+        let text =
+        card.innerText.toLowerCase();
+
+        if(text.includes(input)){
+            card.style.display='block';
+        }else{
+            card.style.display='none';
+        }
+    });
+}
+function logout(){
+
+    localStorage.removeItem('token');
+
+    alert("Logged Out Successfully");
+
+    window.location.href = "/login-page";
+}
+    </script>
+
+</body>
+</html>

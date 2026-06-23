@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Shopping Cart</title>
+</head>
+<body>
+
+    <h1>My Cart</h1>
+
+    <button onclick="placeOrder()">
+        Place Order
+    </button>
+
+    <div id="cart-items"></div>
+
+    <script>
+
+    function removeItem(id){
+
+        fetch('/cart/' + id, {
+            method: 'DELETE'
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert("Item Removed");
+            location.reload();
+        });
+    }
+
+    fetch('/cart')
+    .then(response => response.json())
+    .then(items => {
+
+        let output = '';
+        let total = 0;
+        items.forEach(item => {
+            total += item.price * item.quantity;
+            output += `
+                <div>
+                    <h3>${item.product_name}</h3>
+                    <p>Price: ₹${item.price}</p>
+                    <p>Quantity: ${item.quantity}</p>
+
+                    <button onclick="removeItem(${item.id})">
+                        Remove
+                    </button>
+
+                    <hr>
+                </div>
+            `;
+        });
+    output += `
+    <h2>Total Amount: ₹${total}</h2>
+`;
+        document.getElementById('cart-items').innerHTML = output;
+    });
+
+    function placeOrder(){
+
+        fetch('/order', {
+            method: 'POST',
+            headers: {
+                'Content-Type':'application/json'
+            },
+            body: JSON.stringify({
+                product_id: 1,
+                quantity: 1
+            })
+        })
+        .then(response => response.json())
+        .then(data => {
+            alert("Order Placed Successfully!");
+        });
+    }
+
+    </script>
+
+</body>
+</html>
